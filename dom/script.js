@@ -39,8 +39,16 @@ function render() {
 
   el('unitTitle').textContent = unit.title;
   el('problemNumber').textContent = `문제 ${current + 1}`;
-  el('problemTitle').textContent = item.title;
-  el('description').textContent = item.description;
+  const title = el('problemTitle');
+  title.textContent = item.title;
+  let description = el('description');
+  if (!description) {
+    description = document.createElement('p');
+    description.id = 'description';
+    description.className = 'description';
+    title.after(description);
+  }
+  description.textContent = item.description ?? item.output;
   el('problemNumber').textContent += item.extra ? ' · 추가 실습' : '';
   el('providedHtml').textContent = item.html;
   el('providedSetup').textContent = item.setup;
@@ -61,7 +69,11 @@ function render() {
   );
 
   
-  el('expectedOutput').textContent = item.expected;
+  const expected = el('expectedOutput');
+  const expectedLabel = el('expectedOutputLabel') ?? expected.previousElementSibling;
+  if (expectedLabel) expectedLabel.textContent = '실행 후 확인할 결과';
+  expected.textContent = item.expected ?? '';
+  expected.parentElement.hidden = !item.expected;
   el('codeInput').value = item.starter;
 
   el('solutionPanel').hidden = true;
