@@ -1,6 +1,6 @@
-const category = new URLSearchParams(location.search).get("category") || "find";
-const units = domUnits;
-const unit = Object.hasOwn(units, category) ? units[category] : units.find;
+const units = typeof eventUnits === "undefined" ? domUnits : eventUnits;
+const category = new URLSearchParams(location.search).get("category");
+const unit = Object.hasOwn(units, category) ? units[category] : Object.values(units)[0];
 const problems = unit.problems;
 let teacherSolutions = [];
 function teacherSolution(){return teacherSolutions[current]?.solution || "정답 파일을 불러오세요.";}
@@ -262,6 +262,7 @@ function createPreview(item, code, grade, runId) {
   const payload = JSON.stringify({
     code: item.setup + "\n" + code,
     verify: grade ? item.verify : "",
+    eventExercise: Boolean(item.eventExercise),
     runId,
   }).replaceAll("<", "\\u003c");
   const imageSource = new URL("images/", location.href);
@@ -284,7 +285,7 @@ function createPreview(item, code, grade, runId) {
 </body></html>`;
 }
 
-function runInPreview({ code, verify, runId }) {
+function runInPreview({ code, verify, runId, eventExercise }) {
   const send = (message) => parent.postMessage({ runId, ...message }, "*");
   const $ = (selector) => document.querySelector(selector);
   function checkToggle(buttonSelector, targetSelector, className, initial = false) {
@@ -295,6 +296,39 @@ function runInPreview({ code, verify, runId }) {
     const switched = target.classList.contains(className) !== initial;
     button.click();
     return switched && target.classList.contains(className) === initial;
+  }
+
+  function checkSteps(steps) {
+    for (const step of steps) {
+      if (step.values) {
+        for (const [selector, value] of Object.entries(step.values)) {
+          const field = $(selector);
+          if (!field) return false;
+          if (typeof value === "boolean") field.checked = value;
+          else field.value = value;
+        }
+      }
+      if (step.event) {
+        const element = $(step.target);
+        if (!element) return false;
+        if (step.event === "click") {
+          element.click();
+        } else {
+          const event = new Event(step.event, { bubbles: true, cancelable: step.event === "submit" });
+          element.dispatchEvent(event);
+          if (step.event === "submit" && !event.defaultPrevented) return false;
+        }
+      }
+      for (const [selector, text] of Object.entries(step.expect ?? {})) {
+        if ($(selector)?.textContent.trim() !== text) return false;
+      }
+    }
+    return true;
+  }
+
+  if (eventExercise && !verify) {
+    // Keep the preview in place even while a learner is still writing the handler.
+    document.addEventListener("submit", (event) => event.preventDefault());
   }
 
   document.addEventListener("click", (event) => {
@@ -315,8 +349,8 @@ function runInPreview({ code, verify, runId }) {
     });
     new Function("console", code)(exerciseConsole);
     if (verify) {
-      const check = new Function("$", "checkToggle", "logs", "return (" + verify + ");");
-      correct = Boolean(check($, checkToggle, logs));
+      const check = new Function("$", "checkToggle", "logs", "checkSteps", "return (" + verify + ");");
+      correct = Boolean(check($, checkToggle, logs, checkSteps));
     }
     send({ correct, output: logs.length ? logs.join("\n") : null });
   } catch (error) {
@@ -332,7 +366,7 @@ function previewCode(code, item, grade = false) {
   const status = el("previewStatus");
   const frame = document.createElement("iframe");
   frame.title = "문제 실행 미리보기";
-  frame.setAttribute("sandbox", "allow-scripts");
+  frame.setAttribute("sandbox", item.eventExercise ? "allow-scripts allow-forms" : "allow-scripts");
   frame.referrerPolicy = "no-referrer";
   const runId = Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
   status.textContent = code ? "실행 중…" : "";
@@ -375,6 +409,9 @@ window.addEventListener("message", (event) => {
 
 async function valid(code, item) {
   const correct = await previewCode(code, item, true);
+  if (item.eventExercise && problems[current] === item && el("codeInput").value === code) {
+    previewCode(code, item);
+  }
   if (!correct || !item.pattern) return correct;
   const withoutComments = code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   return new RegExp(item.pattern).test(withoutComments);

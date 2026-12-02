@@ -91,6 +91,19 @@ const modules = [
     { id: "dom-class", title: "CSS 클래스 제어하기", path: "dom/?category=class" }
   ]
 }
+, {
+  id: "events",
+  number: "09",
+  title: "사용자 입력과 이벤트 처리",
+  children: [
+    { id: "events-click", title: "클릭 이벤트와 핸들러", path: "events/?category=click" },
+    { id: "events-input", title: "텍스트 입력과 input 이벤트", path: "events/?category=input" },
+    { id: "events-target", title: "이벤트 객체와 event.target", path: "events/?category=target" },
+    { id: "events-change", title: "체크박스·선택상자와 change", path: "events/?category=change" },
+    { id: "events-submit", title: "폼 제출과 preventDefault()", path: "events/?category=submit" },
+    { id: "events-validation", title: "입력값 검사하기", path: "events/?category=validation" }
+  ]
+}
 ];
 const menu=document.getElementById("moduleMenu"),frame=document.getElementById("practiceFrame"),teacherDialog=document.getElementById("teacherDialog"),studentDialog=document.getElementById("studentDialog");
 let solutionBundle=null;
@@ -156,7 +169,7 @@ document.getElementById("teacherForm").addEventListener("submit",async e=>{
     const basicOnly=Object.keys(data.units).length>0 && Object.keys(data.units).every(id=>id.startsWith("loopbasic-"));
     const bankOnly=Object.keys(data.units).length>0 && Object.keys(data.units).every(id=>id.startsWith("bank-"));
     const domOnly=Object.keys(data.units).length>0 && Object.keys(data.units).every(id=>id.startsWith("dom-"));
-    const required=allModules.filter(m=>domOnly?m.id.startsWith("dom-"):bankOnly?(m.id.startsWith("bank-") && Object.prototype.hasOwnProperty.call(data.units,m.id)):!m.id.startsWith("bank-") && !m.id.startsWith("dom-") && (basicOnly?m.id.startsWith("loopbasic-"):!m.id.startsWith("loopbasic-")));
+    const required=allModules.filter(m=>domOnly?m.id.startsWith("dom-"):bankOnly?(m.id.startsWith("bank-") && Object.prototype.hasOwnProperty.call(data.units,m.id)):!m.id.startsWith("bank-") && !m.id.startsWith("dom-") && !m.id.startsWith("events-") && (basicOnly?m.id.startsWith("loopbasic-"):!m.id.startsWith("loopbasic-")));
     for(const m of required){const entries=data.units[m.id];if(!Array.isArray(entries)||!entries.length||entries.some(x=>!x||typeof x.title!=="string"||typeof x.solution!=="string"))throw new Error("자료가 누락되었거나 파일 형식이 잘못되었습니다.");}
     for(const [id,entries] of Object.entries(data.units)){if(!Array.isArray(entries)||!entries.length||entries.some(x=>!x||typeof x.title!=="string"||typeof x.solution!=="string"))throw new Error("정답 자료 형식이 잘못되었습니다.");}
     solutionBundle={...data,units:{...(solutionBundle?.units||{}),...data.units}};teacherMode=true;teacherDialog.close();updateTeacherUI();
