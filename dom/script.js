@@ -69,11 +69,8 @@ function render() {
   );
 
   
-  const expected = el('expectedOutput');
-  const expectedLabel = el('expectedOutputLabel') ?? expected.previousElementSibling;
-  if (expectedLabel) expectedLabel.textContent = '실행 후 확인할 결과';
-  expected.textContent = item.expected ?? '';
-  expected.parentElement.hidden = !item.expected;
+  const legacyOutput = el('expectedOutput');
+  if (legacyOutput) legacyOutput.parentElement.hidden = true;
   el('codeInput').value = item.starter;
 
   el('solutionPanel').hidden = true;
