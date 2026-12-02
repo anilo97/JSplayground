@@ -158,10 +158,22 @@ async function submit() {
 
 el('submitButton').addEventListener('click', submit);
 
-el('resetButton').addEventListener('click', () => {
-  el('codeInput').value = problems[current].starter;
-  message('처음 상태로 되돌렸습니다.', true);
-  lines();
+el('resetButton').addEventListener('click', (event) => {
+  event.stopImmediatePropagation();
+  if (el('submitButton').disabled) return;
+
+  const item = problems[current];
+  const editor = el('codeInput');
+  editor.value = item.starter;
+  editor.dispatchEvent(new Event('input', { bubbles: true }));
+  previewCode('', item);
+  message('이 문제의 코드를 처음 상태로 되돌렸습니다.', true);
+}, true);
+
+document.addEventListener('DOMContentLoaded', () => {
+  const reset = el('resetButton');
+  reset.setAttribute('aria-label', '현재 문제 답안 초기화');
+  reset.title = '현재 문제의 답안을 시작 코드로 되돌립니다.';
 });
 
 el('restartButton').addEventListener('click', () => {
@@ -265,7 +277,6 @@ function createPreview(item, code, grade, runId) {
   h2 { margin: 0 0 8px; font-size: 18px; }
   p, ul { margin: 5px 0; }
   button { font: inherit; padding: 4px 8px; }
-  #result { min-height: 1.5em; padding: 4px 8px; background: #eff4f8; }
   ${item.css}
 </style>
 <body>${item.html}
@@ -298,9 +309,16 @@ function runInPreview({ code, verify, runId }) {
 
   let correct = false;
   try {
-    new Function(code)();
-    if (verify) correct = Boolean(new Function("$", "checkToggle", "return (" + verify + ");")($, checkToggle));
-    send({ correct });
+    const logs = [];
+    const exerciseConsole = Object.create(console, {
+      log: { value: (...args) => logs.push(args.map(String).join(" ")) },
+    });
+    new Function("console", code)(exerciseConsole);
+    if (verify) {
+      const check = new Function("$", "checkToggle", "logs", "return (" + verify + ");");
+      correct = Boolean(check($, checkToggle, logs));
+    }
+    send({ correct, output: logs.length ? logs.join("\n") : null });
   } catch (error) {
     send({ correct, error: error.message });
   }
@@ -337,6 +355,7 @@ function previewCode(code, item, grade = false) {
           return;
         }
         if (typeof data.error === "string") status.textContent = "실행 오류 · " + data.error;
+        else if (typeof data.output === "string") status.textContent = "출력 " + data.output;
         else if (code) status.textContent = "미리보기를 갱신했습니다.";
         finish(data.correct === true);
       },

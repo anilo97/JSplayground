@@ -5,61 +5,61 @@ const domUnits = {
     "problems": [
       {
         "title": "자료실 제목 찾기",
-        "html": "<h2 id=\"resource-title\">실습 자료실</h2>\n<p id=\"result\"></p>",
+        "html": "<h2 id=\"resource-title\">실습 자료실</h2>",
         "conditions": [
-          "getElementById()로 제목을 찾는 줄의 빈칸을 채우세요. 결과를 표시하는 줄은 제공됩니다."
+          "getElementById()의 빈칸에 제목 요소의 ID를 넣으세요. 출력 줄은 제공됩니다."
         ],
-        "description": "자료실 제목이 들어 있는 제목 요소를 찾아, 그 글자를 아래 빈 결과 문단에 표시하세요. 제공된 코드에서 제목을 찾는 줄의 빈칸을 채우면 됩니다.",
-        "output": "결과 문단에 자료실 제목인 “실습 자료실”을 표시하세요.",
-        "starter": "const title = document.getElementById(\"___\");\nresult.textContent = title.textContent;",
-        "setup": "const result = document.getElementById(\"result\");",
+        "description": "자료실 제목이 들어 있는 요소를 찾아, 그 텍스트를 출력하세요.",
+        "output": "자료실 제목이 들어 있는 요소를 찾아, 그 텍스트를 출력하세요.",
+        "starter": "const title = document.getElementById(\"___\");\nconsole.log(title.textContent);",
+        "setup": "",
         "css": "",
-        "verify": "$(\"#result\").textContent === $(\"#resource-title\").textContent",
+        "verify": "logs.length === 1 && logs[0] === $(\"#resource-title\").textContent",
         "extra": false,
         "pattern": "\\bgetElementById\\s*\\("
       },
       {
         "title": "첫 번째 대여 물품 찾기",
-        "html": "<h2>대여 물품</h2>\n<ul><li class=\"gear\">키보드</li><li class=\"gear\">마우스</li><li class=\"gear\">헤드셋</li></ul>\n<p id=\"result\"></p>",
+        "html": "<h2>대여 물품</h2>\n<ul><li class=\"gear\">키보드</li><li class=\"gear\">마우스</li><li class=\"gear\">헤드셋</li></ul>",
         "conditions": [
-          "querySelector()에 클래스 선택자를 넣어 첫 물품을 찾고, 찾은 요소의 textContent를 result에 표시하세요."
+          "querySelector()로 목록의 첫 항목을 찾아 textContent를 console.log()로 출력하세요."
         ],
-        "description": "대여 물품 목록에서 gear 클래스가 붙은 첫 번째 항목을 찾으세요. 그 항목의 이름을 빈 결과 문단에 표시하세요.",
-        "output": "결과 문단에 첫 번째 대여 물품인 “키보드”를 표시하세요.",
+        "description": "대여 물품 목록에서 gear 클래스가 붙은 첫 번째 항목을 찾아, 물품 이름을 출력하세요.",
+        "output": "대여 물품 목록에서 gear 클래스가 붙은 첫 번째 항목을 찾아, 물품 이름을 출력하세요.",
         "starter": "// 여기에 JavaScript를 작성하세요.",
-        "setup": "const result = document.getElementById(\"result\");",
+        "setup": "",
         "css": "",
-        "verify": "$(\"#result\").textContent === $(\".gear\").textContent",
+        "verify": "logs.length === 1 && logs[0] === $(\".gear\").textContent",
         "extra": false,
         "pattern": "\\bquerySelector\\s*\\("
       },
       {
         "title": "예약 가능 좌석 세기",
-        "html": "<h2>좌석 현황</h2>\n<ul><li class=\"available\">A1 예약 가능</li><li>A2 예약 완료</li><li class=\"available\">A3 예약 가능</li></ul>\n<p id=\"result\"></p>",
+        "html": "<h2>좌석 현황</h2>\n<ul><li class=\"available\">A1 예약 가능</li><li>A2 예약 완료</li><li class=\"available\">A3 예약 가능</li></ul>",
         "conditions": [
-          "querySelectorAll()로 available 클래스가 있는 좌석을 모두 찾고, 목록의 length를 result에 표시하세요."
+          "querySelectorAll()로 예약 가능 좌석을 찾아, 목록의 length를 console.log()로 출력하세요."
         ],
-        "description": "좌석 현황에서 available 클래스가 붙은 항목을 모두 찾으세요. 예약 가능한 좌석이 몇 개인지 세어 빈 결과 문단에 숫자로 표시하세요.",
-        "output": "결과 문단에 예약 가능 좌석 수인 “2”를 표시하세요.",
+        "description": "available 클래스가 붙은 좌석을 모두 찾아, 예약 가능한 좌석의 개수를 출력하세요.",
+        "output": "available 클래스가 붙은 좌석을 모두 찾아, 예약 가능한 좌석의 개수를 출력하세요.",
         "starter": "// 여기에 JavaScript를 작성하세요.",
-        "setup": "const result = document.getElementById(\"result\");",
+        "setup": "",
         "css": "",
-        "verify": "$(\"#result\").textContent === String(document.querySelectorAll(\".available\").length)",
+        "verify": "logs.length === 1 && logs[0] === String(document.querySelectorAll(\".available\").length)",
         "extra": false,
         "pattern": "\\bquerySelectorAll\\s*\\("
       },
       {
         "title": "오늘 일정에서 첫 행사 찾기",
-        "html": "<aside><p class=\"event\">연습 일정</p></aside>\n<main><p class=\"event\">작품 발표</p><p class=\"event\">상영회</p></main>\n<p id=\"result\"></p>",
+        "html": "<aside><p class=\"event\">연습 일정</p></aside>\n<main><p class=\"event\">작품 발표</p><p class=\"event\">상영회</p></main>",
         "conditions": [
-          "querySelector()와 자손 선택자를 써서 main 안의 첫 번째 event 요소를 찾고, 그 내용을 result에 표시하세요."
+          "querySelector()에 자손 선택자를 넣어 본문의 첫 행사를 찾고, textContent를 console.log()로 출력하세요."
         ],
-        "description": "사이드바와 본문 모두에 event 클래스가 있습니다. 본문(main) 안의 첫 번째 행사만 찾아, 그 행사 이름을 빈 결과 문단에 표시하세요.",
-        "output": "결과 문단에 본문 첫 행사인 “작품 발표”를 표시하세요.",
+        "description": "본문(main)과 사이드바에 모두 event 클래스가 있습니다. 본문 안에서 첫 번째 행사만 찾아 행사 이름을 출력하세요.",
+        "output": "본문(main)과 사이드바에 모두 event 클래스가 있습니다. 본문 안에서 첫 번째 행사만 찾아 행사 이름을 출력하세요.",
         "starter": "// 여기에 JavaScript를 작성하세요.",
-        "setup": "const result = document.getElementById(\"result\");",
+        "setup": "",
         "css": "",
-        "verify": "$(\"#result\").textContent === $(\"main .event\").textContent",
+        "verify": "logs.length === 1 && logs[0] === $(\"main .event\").textContent",
         "extra": true,
         "pattern": "\\bquerySelector\\s*\\("
       }
