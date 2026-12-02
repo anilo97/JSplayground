@@ -1,98 +1,13 @@
-<!doctype html>
-<html lang="ko">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="JavaScript 단원별 문제 풀이 사이트" />
-    <title>JS Playground</title>    
-    <link rel="stylesheet" href="style.css" />
-    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="problem-bank/menu.css">
-  </head>
-  <body>
-    <div class="layout">
-      <aside class="sidebar" id="sidebar">
-        <a class="brand" href="./" aria-label="JS Playground 홈">
-          <span class="brand-mark">JS</span>
-          <span><strong>JS Playground</strong><small>문제 풀이</small></span>
-        </a>
-
-        <section id="problemBankMenu" class="problem-bank-menu" aria-label="문제은행"></section>
-        <nav aria-label="단원 선택">
-          <p class="nav-label">학습 단원</p>
-          <div id="moduleMenu"></div>
-        </nav>
-
-        <div id="studentBadge" class="student-badge" hidden>
-          <span>학습자</span><strong id="studentNumberText"></strong>
-        </div>
-
-        <button id="teacherLoginButton" class="teacher-login material-logo" type="button" aria-label="자료 불러오기">
-          <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true" focusable="false">
-            <rect x="2" y="2" width="36" height="36" rx="12" fill="currentColor" opacity=".09"/>
-            <path d="M20 9 31 15.5 20 22 9 15.5Z" fill="currentColor"/>
-            <path d="m10 22 10 6 10-6M10 28l10 6 10-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-        <div id="teacherStatus" class="teacher-status" hidden>
-          <span>자료 연결됨</span>
-          <button id="teacherLogoutButton" type="button">연결 해제</button>
-        </div>
-        <p class="sidebar-note">
-          문제를 맞혀야 다음 문제로 넘어갈 수 있습니다.
-        </p>
-      </aside>
-
-      <main class="content">
-        <div class="mobile-header">
-          <span class="brand-mark">JS</span>
-          <strong>JS Playground</strong>
-        </div>
-        <div class="workspace-controls">
-          <button id="menuToggle" type="button" aria-controls="sidebar" aria-expanded="true">‹ 메뉴 접기</button>
-        </div>
-        <iframe id="practiceFrame" title="문제 풀이 영역"></iframe>
-      </main>
-    </div>
-
-    <dialog id="studentDialog" class="teacher-dialog student-dialog">
-      <form id="studentForm">
-        <div class="dialog-heading"><h2>학번 확인</h2></div>
-        <p>완료 화면에 표시할 본인의 학번을 입력하세요.</p>
-        <label for="studentNumber">학번</label>
-        <input
-          id="studentNumber"
-          type="text"
-          inputmode="numeric"
-          maxlength="4"
-          placeholder="예: 2302"
-          autocomplete="off"
-        />
-        <p id="studentFeedback" class="login-feedback" role="status"></p>
-        <button class="dialog-submit" type="submit">문제 풀기 시작</button>
-      </form>
-    </dialog>
-
-    <dialog id="teacherDialog" class="teacher-dialog">
-      <form method="dialog" id="teacherForm">
-        <div class="dialog-heading">
-          <h2>자료 불러오기</h2>
-          <button
-            id="dialogCloseButton"
-            class="dialog-close"
-            type="button"
-            aria-label="닫기"
-          >
-            ×
-          </button>
-        </div>
-<input id="teacherSolutionFile" aria-label="파일 선택" type="file" accept=".json,application/json" />
-<p id="loginFeedback" class="login-feedback" role="status"></p>
-        <button class="dialog-submit" type="submit">확인</button>
-      </form>
-    </dialog>
-    <script src="app.js"></script>
-  </body>
-</html>
+<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>DOM 선택과 변경</title><link rel="stylesheet" href="../array/style.css"><link rel="stylesheet" href="style.css?v=dom08-2"></head><body>
+<header><div><span class="eyebrow">DOM</span><h1 id="unitTitle">DOM 선택과 변경</h1></div><p><span id="learnerText" class="learner"></span><strong id="progressText"></strong> 문제</p></header><div class="progress"><span id="progressBar"></span></div>
+<section id="teacherBar" class="teacher-bar" hidden><strong>교사용</strong><button id="teacherPrev" type="button">이전 문제</button><button id="showSolution" type="button">정답 보기</button><button id="teacherNext" type="button">다음 문제</button></section>
+<main id="practice"><section class="problem-card"><span class="number" id="problemNumber"></span><h2 id="problemTitle"></h2><p id="description" class="description"></p><div class="conditions"><h3>작성 조건</h3><ul id="conditionList"></ul></div><div class="output"><span id="expectedOutputLabel">실행 후 확인할 결과</span><pre id="expectedOutput"></pre></div>
+<details class="provided" open><summary>실습에 제공된 코드</summary><strong>제공 HTML</strong><pre id="providedHtml"></pre><div id="providedSetupBlock" hidden><strong>제공 JavaScript (자동 실행)</strong><p class="setup-help">아래 코드는 작성한 답안보다 먼저 실행됩니다. 답안 칸에 다시 입력하지 않고, 제공된 변수를 바로 사용할 수 있습니다.</p><pre id="providedSetup"></pre></div><div id="providedCssBlock" hidden><strong>제공 CSS</strong><pre id="providedCss"></pre></div></details>
+<section class="preview"><h3>실행 미리보기</h3><div id="previewHost"></div><p id="previewStatus" role="status"></p></section>
+</section>
+<section class="answer-card"><div class="editor-title"><h3>코드 작성</h3><button id="resetButton" type="button">초기화</button></div><div class="editor"><div id="lineNumbers" aria-hidden="true">1</div><textarea id="codeInput" aria-label="JavaScript 답안 입력" spellcheck="false"></textarea></div><div class="actions"><p id="feedback" role="status" aria-live="polite"></p><button id="runButton" type="button">실행</button><button id="submitButton" type="button">정답 확인</button></div><div id="solutionPanel" class="solution-panel" hidden><div><strong>정답 코드</strong><button id="copySolution" type="button">복사</button></div><pre><code id="solutionCode"></code></pre></div></section></main>
+<section id="completion" class="completion" hidden><div id="watermark" class="watermark" aria-hidden="true"></div><div class="completion-content"><div class="check">✓</div><h2 id="completeTitle"></h2><p class="student-complete"><strong id="completeStudent"></strong> 학생이<br><span id="completeCount"></span>개의 문제를 모두 해결했습니다.</p><dl><div><dt>완료 시각</dt><dd id="completedAt"></dd></div><div><dt>완료 코드</dt><dd id="completionCode"></dd></div></dl><button id="restartButton" type="button">처음부터 다시 풀기</button></div></section>
+<script src="problems.js?v=dom08-2"></script>
+<script src="script.js?v=dom08-2"></script>
+<script src="../progress-storage.js"></script>
+<script src="../completion-image.js?v=1"></script></body></html>
