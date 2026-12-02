@@ -13,7 +13,7 @@
   </head>
   <body>
     <div class="layout">
-      <aside class="sidebar">
+      <aside class="sidebar" id="sidebar">
         <a class="brand" href="./" aria-label="JS Playground 홈">
           <span class="brand-mark">JS</span>
           <span><strong>JS Playground</strong><small>문제 풀이</small></span>
@@ -49,6 +49,9 @@
         <div class="mobile-header">
           <span class="brand-mark">JS</span>
           <strong>JS Playground</strong>
+        </div>
+        <div class="workspace-controls">
+          <button id="menuToggle" type="button" aria-controls="sidebar" aria-expanded="true">‹ 메뉴 접기</button>
         </div>
         <iframe id="practiceFrame" title="문제 풀이 영역"></iframe>
       </main>

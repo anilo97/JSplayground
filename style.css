@@ -492,3 +492,25 @@ body {
     height: auto;
   }
 }
+
+.sidebar[hidden] { display: none; }
+.layout.menu-collapsed { grid-template-columns: minmax(0, 1fr); }
+.workspace-controls {
+  flex: 0 0 auto;
+  padding: 5px 14px;
+  background: #fff;
+  border-bottom: 1px solid #dbe2ec;
+}
+#menuToggle {
+  padding: 4px 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--navy);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+#menuToggle:hover { background: #eef4fb; }
+#menuToggle:focus-visible { outline: 2px solid #1671b6; outline-offset: 2px; }

@@ -79,6 +79,17 @@ const modules = [
       "path": "array/?category=destructuring"
     }
   ]
+}, {
+  id: "dom",
+  number: "08",
+  title: "DOM 선택과 변경",
+  children: [
+    { id: "dom-find", title: "HTML 요소 찾기", path: "dom/?category=find" },
+    { id: "dom-content", title: "내용 바꾸기", path: "dom/?category=content" },
+    { id: "dom-attribute", title: "HTML 속성 바꾸기", path: "dom/?category=attribute" },
+    { id: "dom-style", title: "스타일 바꾸기", path: "dom/?category=style" },
+    { id: "dom-class", title: "CSS 클래스 제어하기", path: "dom/?category=class" }
+  ]
 }
 ];
 const menu=document.getElementById("moduleMenu"),frame=document.getElementById("practiceFrame"),teacherDialog=document.getElementById("teacherDialog"),studentDialog=document.getElementById("studentDialog");
@@ -144,7 +155,8 @@ document.getElementById("teacherForm").addEventListener("submit",async e=>{
     if(data.format!=="jsplayground-teacher-solutions"||data.version!==1||!data.units)throw new Error("지원하는 정답 파일 형식이 아닙니다.");
     const basicOnly=Object.keys(data.units).length>0 && Object.keys(data.units).every(id=>id.startsWith("loopbasic-"));
     const bankOnly=Object.keys(data.units).length>0 && Object.keys(data.units).every(id=>id.startsWith("bank-"));
-    const required=allModules.filter(m=>bankOnly?(m.id.startsWith("bank-") && Object.prototype.hasOwnProperty.call(data.units,m.id)):!m.id.startsWith("bank-") && (basicOnly?m.id.startsWith("loopbasic-"):!m.id.startsWith("loopbasic-")));
+    const domOnly=Object.keys(data.units).length>0 && Object.keys(data.units).every(id=>id.startsWith("dom-"));
+    const required=allModules.filter(m=>domOnly?m.id.startsWith("dom-"):bankOnly?(m.id.startsWith("bank-") && Object.prototype.hasOwnProperty.call(data.units,m.id)):!m.id.startsWith("bank-") && !m.id.startsWith("dom-") && (basicOnly?m.id.startsWith("loopbasic-"):!m.id.startsWith("loopbasic-")));
     for(const m of required){const entries=data.units[m.id];if(!Array.isArray(entries)||!entries.length||entries.some(x=>!x||typeof x.title!=="string"||typeof x.solution!=="string"))throw new Error("자료가 누락되었거나 파일 형식이 잘못되었습니다.");}
     for(const [id,entries] of Object.entries(data.units)){if(!Array.isArray(entries)||!entries.length||entries.some(x=>!x||typeof x.title!=="string"||typeof x.solution!=="string"))throw new Error("정답 자료 형식이 잘못되었습니다.");}
     solutionBundle={...data,units:{...(solutionBundle?.units||{}),...data.units}};teacherMode=true;teacherDialog.close();updateTeacherUI();
@@ -153,3 +165,12 @@ document.getElementById("teacherForm").addEventListener("submit",async e=>{
 document.getElementById("teacherLogoutButton").addEventListener("click",()=>{teacherMode=false;solutionBundle=null;sessionStorage.removeItem("teacherMode");updateTeacherUI();});
 sessionStorage.removeItem("teacherMode");
 updateTeacherUI();if(studentNumber)beginSession();else{studentDialog.showModal();setTimeout(()=>document.getElementById("studentNumber").focus(),0);}
+
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+menuToggle.addEventListener("click", () => {
+  sidebar.hidden = !sidebar.hidden;
+  menuToggle.closest(".layout").classList.toggle("menu-collapsed", sidebar.hidden);
+  menuToggle.setAttribute("aria-expanded", String(!sidebar.hidden));
+  menuToggle.textContent = sidebar.hidden ? "☰ 메뉴 펼치기" : "‹ 메뉴 접기";
+});

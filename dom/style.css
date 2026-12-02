@@ -1,0 +1,24 @@
+.provided, .preview { margin-top: 16px; }
+.provided summary { cursor: pointer; font-weight: 650; }
+.provided pre {
+  padding: 12px;
+  background: #eff4f8;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.preview h3 { margin: 0 0 7px; font-size: .9rem; }
+.preview iframe {
+  display: block;
+  width: 100%;
+  height: 185px;
+  border: 1px solid #dbe2ec;
+  border-radius: 8px;
+  background: #fff;
+}
+#previewStatus { margin: 6px 0 0; font-size: .8rem; color: #475569; overflow-wrap: anywhere; }
+#runButton { background: #e7f3fc; color: #174167; }
+#codeInput, #lineNumbers { min-height: 210px; height: 260px; }
+.editor { min-height: 260px; }
+.actions p { flex: 1 1 auto; }
+.preview iframe { height: 200px; }
