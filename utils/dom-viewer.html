@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOM 트리 뷰어</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eef2f8; color: #17253e; font: 15px/1.55 system-ui, sans-serif; }
+  main { max-width: 1600px; margin: auto; padding: 24px clamp(14px, 3vw, 42px); }
+  h1 { margin: 0; font-size: clamp(20px, 2.5vw, 28px); letter-spacing: -.05em; }
+  header p { margin: 2px 0 22px; color: #526078; }
+  .workspace { display: grid; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .left { display: grid; gap: 16px; }
+  section { overflow: hidden; background: white; border: 1px solid #d5deeb; border-radius: 14px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px 15px; border-bottom: 1px solid #dbe3ef; }
+  h2 { margin: 0; font-size: 16px; }
+  button { color: #213455; background: white; border: 1px solid #b9c8dd; border-radius: 7px; padding: 5px 9px; font: inherit; cursor: pointer; }
+  button:hover { background: #ecf3ff; }
+  button:disabled { opacity: .45; cursor: default; }
+  :focus-visible { outline: 2px solid #2361d0; outline-offset: 3px; }
+  textarea { display: block; width: 100%; min-height: 245px; resize: vertical; border: 0; padding: 14px; background: #17253e; color: #f3f7ff; font: 13px/1.65 ui-monospace, monospace; tab-size: 2; }
+  iframe { display: block; width: 100%; height: 205px; border: 0; background: white; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+  label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  .viewport { overflow: auto; min-height: 480px; height: 64vh; background-color: #f7faff; background-image: radial-gradient(#cbd7e9 1px, transparent 1px); background-size: 17px 17px; }
+  .diagram { width: max-content; min-width: 100%; display: flex; justify-content: center; padding: 25px; }
+  .branch { display: flex; flex-direction: column; align-items: center; position: relative; min-width: max-content; }
+  .children { display: flex; justify-content: center; padding-top: 15px; position: relative; }
+  .children::before { content: ""; position: absolute; left: 50%; top: 0; height: 15px; border-left: 1px solid #7f91ae; }
+  .children > .branch { padding: 15px 9px 0; }
+  .children > .branch::before { content: ""; position: absolute; top: 0; height: 15px; left: 50%; border-left: 1px solid #7f91ae; }
+  .children > .branch::after { content: ""; position: absolute; top: 0; inset-inline: 0; border-top: 1px solid #7f91ae; }
+  .children > .branch:first-child::after { left: 50%; }
+  .children > .branch:last-child::after { right: 50%; }
+  .children > .branch:only-child::after { display: none; }
+  .node { position: relative; display: block; width: 130px; padding: 0; overflow: hidden; border-radius: 7px; text-align: center; box-shadow: 0 2px 4px #263a5a12; }
+  .kind { display: block; padding: 4px 6px; background: #dce9ff; color: #254d89; font-size: 12px; font-weight: 700; }
+  .root .kind { background: #254d89; color: white; }
+  .text .kind { background: #d9f3e8; color: #175d48; }
+  .other .kind { background: #e9e5f6; color: #514079; }
+  .value { display: block; padding: 7px; overflow-wrap: anywhere; font: 13px/1.4 ui-monospace, monospace; }
+  .node[aria-pressed="true"] { outline: 2px solid #3668ba; outline-offset: 2px; }
+  .view-switch { display: inline-flex; gap: 4px; }
+  .view-switch button[aria-pressed="true"] { background: #254d89; color: white; border-color: #254d89; }
+  .diagram.list-view { justify-content: flex-start; padding: 16px; }
+  .list-view .branch, .list-view .children { display: block; padding: 0; }
+  .list-view .children > .branch { padding-left: 20px; }
+  .list-view .children::before { display: none; }
+  .list-view .children > .branch::before {
+    left: 8px; bottom: 0; height: auto; border-color: #8a9ab1;
+  }
+  .list-view .children > .branch:last-child::before { bottom: auto; height: 14px; }
+  .list-view .children > .branch::after,
+  .list-view .children > .branch:only-child::after {
+    display: block; top: 14px; left: 8px; right: auto; width: 12px; border-color: #8a9ab1;
+  }
+  .node-row {
+    display: block; position: relative; min-height: 28px; padding: 4px 6px; border: 0;
+    background: transparent; text-align: left; white-space: pre; font: 14px/20px ui-monospace, monospace;
+    color: #214f8b;
+  }
+  .node-row.text { color: #17614b; }
+  .node-row.other { color: #594979; }
+  .row-attributes { color: #5c4a37; }
+  .node-row[aria-pressed="true"] { background: #dce9ff; }
+  .detail { margin: 0; min-height: 42px; padding: 9px 14px; border-top: 1px solid #dbe3ef; color: #455675; overflow-wrap: anywhere; white-space: pre-wrap; }
+  @media (max-width: 820px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .viewport { min-height: 350px; height: 55vh; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>DOM 트리 뷰어</h1>
+    <p>HTML을 수정하고 브라우저가 만든 DOM 트리와 웹페이지를 비교해 보세요.</p>
+  </header>
+  <div class="workspace">
+    <div class="left">
+      <section>
+        <div class="bar"><h2><label for="markup">HTML 입력</label></h2><button type="button" id="reset">예제 복원</button></div>
+        <textarea id="markup" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      </section>
+      <section>
+        <div class="bar"><h2>웹페이지 미리보기</h2></div>
+        <iframe id="preview" title="웹페이지 미리보기" sandbox="" referrerpolicy="no-referrer"></iframe>
+      </section>
+    </div>
+    <section>
+      <div class="bar">
+        <h2 id="tree-title">DOM 트리</h2>
+        <div class="tools">
+          <div class="view-switch" role="group" aria-label="트리 보기 방식">
+            <button id="cards" type="button" aria-pressed="true">상자형</button>
+            <button id="list" type="button" aria-pressed="false">목록형</button>
+          </div>
+          <label><input id="whole" type="checkbox"> 문서 노드</label>
+          <label><input id="spaces" type="checkbox"> 공백 텍스트</label>
+          <button id="smaller" type="button" aria-label="트리 축소">−</button>
+          <output id="scale" aria-label="확대 비율">100%</output>
+          <button id="larger" type="button" aria-label="트리 확대">+</button>
+        </div>
+      </div>
+      <div class="viewport" tabindex="0" role="region" aria-labelledby="tree-title">
+        <div class="diagram" id="tree"></div>
+      </div>
+      <p id="detail" class="detail" aria-live="polite">노드를 선택하면 부모와 자식 정보를 확인할 수 있습니다.</p>
+    </section>
+  </div>
+</main>
+<script>
+  const example = `<!doctype html>
+<html lang="ko">
+  <head>
+    <title>DOM 알아보기</title>
+  </head>
+  <body>
+    <h1>DOM</h1>
+    <p>DOM을 공부합시다</p>
+  </body>
+</html>`;
+
+  const markup = document.getElementById("markup");
+  const preview = document.getElementById("preview");
+  const tree = document.getElementById("tree");
+  const detail = document.getElementById("detail");
+  const cards = document.getElementById("cards");
+  const list = document.getElementById("list");
+  const whole = document.getElementById("whole");
+  const spaces = document.getElementById("spaces");
+  const smaller = document.getElementById("smaller");
+  const larger = document.getElementById("larger");
+  const scale = document.getElementById("scale");
+  const parser = new DOMParser();
+  let parsed;
+  let listView = false;
+  let selected;
+  let zoom = 100;
+  let updateTimer;
+
+  function nodeLabel(node) {
+    switch (node.nodeType) {
+      case Node.DOCUMENT_NODE: return "#document";
+      case Node.DOCUMENT_TYPE_NODE: return "<!DOCTYPE " + node.name + ">";
+      case Node.ELEMENT_NODE: return "<" + node.localName + ">";
+      case Node.TEXT_NODE: return JSON.stringify(node.nodeValue);
+      case Node.COMMENT_NODE: return "<!--" + node.nodeValue + "-->";
+      default: return node.nodeName;
+    }
+  }
+
+  function shownChildren(node) {
+    return Array.from(node.childNodes).filter((child) =>
+      spaces.checked || child.nodeType !== Node.TEXT_NODE || child.nodeValue.trim() !== ""
+    );
+  }
+
+  function buildBranch(node) {
+    const branch = document.createElement("div");
+    branch.className = "branch";
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "node";
+    card.setAttribute("aria-pressed", "false");
+
+    const kind = document.createElement("span");
+    kind.className = "kind";
+    if (node === parsed.documentElement) {
+      kind.textContent = "루트 요소";
+      card.classList.add("root");
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      kind.textContent = "요소";
+    } else if (node.nodeType === Node.TEXT_NODE) {
+      kind.textContent = "텍스트";
+      card.classList.add("text");
+    } else {
+      const types = { 9: "문서", 10: "문서 유형", 8: "주석" };
+      kind.textContent = types[node.nodeType] ?? "노드";
+      card.classList.add("other");
+    }
+
+    const value = document.createElement("span");
+    value.className = "value";
+    const label = nodeLabel(node);
+    value.textContent = label.length > 48 ? label.slice(0, 47) + "…" : label;
+
+    const children = shownChildren(node);
+    const attributes = Array.from(node.attributes ?? [], (attr) =>
+      attr.name + "=" + JSON.stringify(attr.value)
+    );
+    if (listView) {
+      card.classList.replace("node", "node-row");
+      card.textContent = node.nodeType === Node.TEXT_NODE
+        ? "#text: " + label
+        : node.nodeType === Node.ELEMENT_NODE ? node.localName.toUpperCase() : label;
+      if (attributes.length) {
+        const attributeText = document.createElement("span");
+        attributeText.className = "row-attributes";
+        attributeText.textContent = " " + attributes.join(" ");
+        card.append(attributeText);
+      }
+    } else {
+      card.append(kind, value);
+    }
+    card.addEventListener("click", () => {
+      selected?.setAttribute("aria-pressed", "false");
+      card.setAttribute("aria-pressed", "true");
+      selected = card;
+      const parent = node.parentNode ? nodeLabel(node.parentNode) : "없음";
+      const lines = [kind.textContent + " " + label, "부모 " + parent + " · 표시된 자식 " + children.length + "개"];
+      if (attributes.length) lines.push("속성 " + attributes.join(" "));
+      detail.textContent = lines.join("\n");
+    });
+    branch.append(card);
+    if (children.length) {
+      const group = document.createElement("div");
+      group.className = "children";
+      for (const child of children) group.append(buildBranch(child));
+      branch.append(group);
+    }
+    return branch;
+  }
+
+  function drawTree() {
+    selected = null;
+    detail.textContent = "노드를 선택하면 부모와 자식 정보를 확인할 수 있습니다.";
+    tree.classList.toggle("list-view", listView);
+    tree.replaceChildren(buildBranch(whole.checked ? parsed : parsed.documentElement));
+    setZoom(zoom);
+  }
+
+  function update() {
+    parsed = parser.parseFromString(markup.value, "text/html");
+    preview.srcdoc = markup.value;
+    drawTree();
+  }
+
+  function setZoom(value) {
+    zoom = value;
+    tree.firstElementChild.style.zoom = zoom / 100;
+    scale.textContent = zoom + "%";
+    smaller.disabled = zoom <= 40;
+    larger.disabled = zoom >= 160;
+  }
+
+  markup.addEventListener("input", () => {
+    clearTimeout(updateTimer);
+    updateTimer = setTimeout(update, 180);
+  });
+  document.getElementById("reset").addEventListener("click", () => {
+    clearTimeout(updateTimer);
+    markup.value = example;
+    whole.checked = false;
+    spaces.checked = false;
+    update();
+    setZoom(100);
+    tree.parentElement.scrollTo(0, 0);
+  });
+  for (const option of [whole, spaces]) {
+    option.addEventListener("change", drawTree);
+  }
+  for (const button of [cards, list]) {
+    button.addEventListener("click", () => {
+      if (listView === (button === list)) return;
+      listView = button === list;
+      cards.setAttribute("aria-pressed", String(!listView));
+      list.setAttribute("aria-pressed", String(listView));
+      drawTree();
+      tree.parentElement.scrollTo(0, 0);
+    });
+  }
+  smaller.addEventListener("click", () => setZoom(zoom - 10));
+  larger.addEventListener("click", () => setZoom(zoom + 10));
+  markup.value = example;
+  update();
+</script>
+</body>
+</html>
