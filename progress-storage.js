@@ -14,6 +14,7 @@
   uiStyle.textContent += '\n.answer-card { overflow:visible; }\n.answer-card .editor-title { position:sticky; top:0; z-index:10; min-height:48px; height:auto; padding:7px 14px; gap:16px; background:#fff; border-radius:12px 12px 0 0; box-shadow:0 2px 5px rgba(23,32,51,.04); }\n.editor-heading-group { display:flex; align-items:center; gap:14px; min-width:0; }\n.editor-heading-group h3 { white-space:nowrap; }\n.editor-title #resetButton { padding:6px 8px; min-height:32px; font-size:12px; white-space:nowrap; color:#64748b; border-radius:5px; }\n.editor-title #resetButton:hover { background:#f1f5f9; }\n.editor-title #resetButton:focus-visible, .practice-navigation button:focus-visible { outline:2px solid #38bdf8; outline-offset:2px; }\n.answer-card .editor-title .practice-navigation { flex:0 0 auto; margin:0!important; padding:0!important; border:0; background:transparent; flex-wrap:nowrap!important; gap:6px!important; }\n.editor-title .practice-navigation button { min-height:34px; border:1px solid #cbd5e1!important; border-radius:6px; }\n.nav-short { display:none; }\n.answer-card .actions { border-radius:0 0 12px 12px; }\n@media(max-width:560px) {\n .answer-card .editor-title { padding:7px 10px; gap:12px; }\n .editor-heading-group { gap:8px; }\n .editor-heading-group h3 { font-size:13px; }\n .editor-title #resetButton { padding:6px 4px; font-size:11px; }\n .nav-long { display:none; }\n .nav-short { display:inline; }\n .editor-title .practice-navigation button { padding:7px 9px!important; }\n}\n';
   document.head.appendChild(uiStyle);
   const count = problems.length;
+  const saveTeacherProgress = document.body.hasAttribute('data-save-teacher-progress');
   const categoryKey = new URLSearchParams(location.search).get('category') || 'default';
   const moduleKey = location.pathname.replace(/\/index\.html$/, '/').replace(/\/$/, '') + ':' + categoryKey;
   const fingerprintText = JSON.stringify(problems.map(p => [p.title, p.starter, p.output, p.conditions]));
@@ -86,7 +87,7 @@
   function freshState() {
     return {version:1, drafts:{}, checkedDrafts:{}, solved:Array(count).fill(false), current:0, completion:null};
   }
-  function eligible() { return key && state && !teacherMode; }
+  function eligible() { return key && state && (!teacherMode || saveTeacherProgress); }
   function allSolved() { return Boolean(state && state.solved.every(Boolean)); }
   function updateNotice() {
     statusText.textContent = storageFailed ? '저장할 수 없음' :
@@ -95,7 +96,8 @@
     statusDot.style.background = storageFailed ? '#dc2626' :
       teacherMode || !savedSuccessfully ? '#94a3b8' : '#16a34a';
     helpText.textContent = storageFailed ? '창을 닫기 전에 작성 코드를 복사해 주세요.' :
-      teacherMode ? '교사용 탐색은 학생의 풀이 기록에 저장되지 않습니다.' :
+      teacherMode ? (saveTeacherProgress ? '교사용 답안은 학생 풀이 기록과 별도로 저장됩니다.' :
+      '교사용 탐색은 학생의 풀이 기록에 저장되지 않습니다.') :
       '같은 컴퓨터·브라우저에서 다시 접속하면 이어서 풀 수 있습니다.';
     navigation.hidden = teacherMode || !key;
     previousButton.disabled = busy || current <= 0;
@@ -143,7 +145,7 @@
           else state.solved[i] = false;
         }
         const firstUnsolved = state.solved.indexOf(false);
-        const unlocked = firstUnsolved === -1 ? count - 1 : firstUnsolved;
+        const unlocked = (teacherMode && saveTeacherProgress) || firstUnsolved === -1 ? count - 1 : firstUnsolved;
         // 예전 완료 기록의 current=count도 마지막 문제의 실제 배열 번호로 복원합니다.
         state.current = Number.isInteger(saved.current) ? Math.max(0,Math.min(saved.current,unlocked)) : unlocked;
         if (allSolved() && saved.completion &&
@@ -167,7 +169,7 @@
   }
   function showCompletion() {
     const panel = document.getElementById('completion');
-    const show = current === count - 1 && (teacherMode ? teacherCompleted : eligible() && allSolved());
+    const show = current === count - 1 && ((teacherMode && !saveTeacherProgress) ? teacherCompleted : eligible() && allSolved());
     panel.hidden = !show;
     document.getElementById('practice').hidden = false;
     if (!show) return;
@@ -259,7 +261,7 @@
       teacherCompleted = teacherMode;
       busy = false;
       submitButton.disabled = false;
-      message(teacherMode || allSolved() ? '정답입니다! 이 소단원의 모든 문제를 해결했습니다.' :
+      message((teacherMode && !saveTeacherProgress) || allSolved() ? '정답입니다! 이 소단원의 모든 문제를 해결했습니다.' :
         '정답입니다! 앞쪽의 미해결 문제도 정답 확인을 눌러 주세요.', true);
       complete();
       return;
@@ -329,8 +331,9 @@
     if (event.source !== parent || event.origin !== location.origin || event.data?.type !== 'session-context') return;
     const number = String(event.data.studentNumber || '');
     if (!/^\d{4}$/.test(number)) return;
-    const nextKey = `jsplayground:progress:v1:${number}:${moduleKey}:${hash.toString(16)}`;
     const nextTeacherMode = Boolean(event.data.teacherMode);
+    const modeSuffix = nextTeacherMode && saveTeacherProgress ? ':teacher' : '';
+    const nextKey = `jsplayground:progress:v1:${number}:${moduleKey}:${hash.toString(16)}${modeSuffix}`;
     if (key === nextKey && teacherMode === nextTeacherMode) return;
     captureDraft();
     sessionGeneration++;
@@ -343,7 +346,7 @@
     storageFailed = false;
     displayed = null;
     loadState();
-    current = teacherMode ? 0 : state.current;
+    current = teacherMode && !saveTeacherProgress ? 0 : state.current;
     // 재접속은 마지막 위치 복원만 수행하며, 초기화나 대화상자를 실행하지 않습니다.
     render();
     updateNotice();
