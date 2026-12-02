@@ -22,3 +22,6 @@
 .editor { min-height: 260px; }
 .actions p { flex: 1 1 auto; }
 .preview iframe { height: 200px; }
+.provided > strong { display: block; margin-top: 8px; }
+.setup-help { margin: 4px 0 6px; color: #475569; font-size: .85rem; line-height: 1.55; }
+#expectedOutput { white-space: pre-wrap; overflow-wrap: anywhere; }

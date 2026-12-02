@@ -40,6 +40,7 @@ function render() {
   el('unitTitle').textContent = unit.title;
   el('problemNumber').textContent = `문제 ${current + 1}`;
   el('problemTitle').textContent = item.title;
+  el('description').textContent = item.description;
   el('problemNumber').textContent += item.extra ? ' · 추가 실습' : '';
   el('providedHtml').textContent = item.html;
   el('providedSetup').textContent = item.setup;
@@ -60,7 +61,7 @@ function render() {
   );
 
   
-  el('expectedOutput').textContent = item.output;
+  el('expectedOutput').textContent = item.expected;
   el('codeInput').value = item.starter;
 
   el('solutionPanel').hidden = true;
