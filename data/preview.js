@@ -5,7 +5,6 @@ function renderDataScenarios(item) {
   container.hidden = scenarios.length < 2;
   document.getElementById("dataProvided").hidden = !(item.html || item.setup || item.css);
   document.getElementById("dataHtmlBlock").hidden = !item.html;
-  document.getElementById("previewHost").hidden = !item.html;
   select.onchange = () => {
     updateDataMockNote(scenarios[Number(select.value)]);
     if (!el("submitButton").disabled) previewCode("", item);
@@ -92,7 +91,15 @@ async function runInDataPreview({ code, runId, dataExercise, scenarioIndex, grad
         }
       }
     }
-    parent.postMessage({ runId, correct: grade, output }, "*");
+    if (!grade && output !== null) {
+      const previewOutput = document.createElement("pre");
+      previewOutput.id = "data-preview-output";
+      previewOutput.style.whiteSpace = "pre-wrap";
+      previewOutput.style.overflowWrap = "anywhere";
+      previewOutput.textContent = output;
+      root.append(previewOutput);
+    }
+    parent.postMessage({ runId, correct: grade, output: grade ? output : null }, "*");
   } catch (error) {
     parent.postMessage({ runId, correct: false, error: error.message }, "*");
   }
