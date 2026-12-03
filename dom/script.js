@@ -55,6 +55,7 @@ function render() {
   el('providedSetupBlock').hidden = !item.setup;
   el('providedCss').textContent = item.css;
   el('providedCssBlock').hidden = !item.css;
+  if (item.dataExercise) renderDataScenarios(item);
   previewCode('', item);
   el('progressText').textContent = `${current + 1} / ${problems.length}`;
 
@@ -263,6 +264,10 @@ function createPreview(item, code, grade, runId) {
     code: item.setup + "\n" + code,
     verify: grade ? item.verify : "",
     eventExercise: Boolean(item.eventExercise),
+    dataExercise: item.dataExercise,
+    scenarioIndex: item.dataExercise ? Number(el("dataScenario").value) : 0,
+    grade,
+    execute: Boolean(code.trim() || grade),
     runId,
   }).replaceAll("<", "\\u003c");
   const imageSource = new URL("images/", location.href);
@@ -280,8 +285,8 @@ function createPreview(item, code, grade, runId) {
   button { font: inherit; padding: 4px 8px; }
   ${item.css}
 </style>
-<body>${item.html}
-<script>(${runInPreview.toString()})(${payload});<\/script>
+<body>${item.dataExercise ? `<div id="data-exercise">${item.html}</div>` : item.html}
+<script>(${(item.dataExercise ? runInDataPreview : runInPreview).toString()})(${payload});<\/script>
 </body></html>`;
 }
 
@@ -409,7 +414,7 @@ window.addEventListener("message", (event) => {
 
 async function valid(code, item) {
   const correct = await previewCode(code, item, true);
-  if (item.eventExercise && problems[current] === item && el("codeInput").value === code) {
+  if ((item.eventExercise || item.dataExercise) && problems[current] === item && el("codeInput").value === code) {
     previewCode(code, item);
   }
   if (!correct || !item.pattern) return correct;

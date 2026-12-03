@@ -124,6 +124,37 @@ const modules = [
       "path": "dynamic/?category=delegation"
     }
   ]
+}, {
+  "id": "data",
+  "number": "11",
+  "title": "데이터 저장과 API 통신",
+  "children": [
+    {
+      "id": "data-json",
+      "title": "JSON",
+      "path": "data/?category=json"
+    },
+    {
+      "id": "data-storage",
+      "title": "localStorage",
+      "path": "data/?category=storage"
+    },
+    {
+      "id": "data-fetch",
+      "title": "fetch",
+      "path": "data/?category=fetch"
+    },
+    {
+      "id": "data-async",
+      "title": "async/await",
+      "path": "data/?category=async"
+    },
+    {
+      "id": "data-errors",
+      "title": "오류와 예외 처리",
+      "path": "data/?category=errors"
+    }
+  ]
 }
 ];
 const menu=document.getElementById("moduleMenu"),frame=document.getElementById("practiceFrame"),teacherDialog=document.getElementById("teacherDialog"),studentDialog=document.getElementById("studentDialog");
@@ -190,7 +221,7 @@ document.getElementById("teacherForm").addEventListener("submit",async e=>{
     const basicOnly=Object.keys(data.units).length>0 && Object.keys(data.units).every(id=>id.startsWith("loopbasic-"));
     const bankOnly=Object.keys(data.units).length>0 && Object.keys(data.units).every(id=>id.startsWith("bank-"));
     const domOnly=Object.keys(data.units).length>0 && Object.keys(data.units).every(id=>id.startsWith("dom-"));
-    const required=allModules.filter(m=>domOnly?m.id.startsWith("dom-"):bankOnly?(m.id.startsWith("bank-") && Object.prototype.hasOwnProperty.call(data.units,m.id)):!m.id.startsWith("bank-") && !m.id.startsWith("dom-") && !m.id.startsWith("events-") && !m.id.startsWith("dynamic-") && (basicOnly?m.id.startsWith("loopbasic-"):!m.id.startsWith("loopbasic-")));
+    const required=allModules.filter(m=>domOnly?m.id.startsWith("dom-"):bankOnly?(m.id.startsWith("bank-") && Object.prototype.hasOwnProperty.call(data.units,m.id)):!m.id.startsWith("bank-") && !m.id.startsWith("dom-") && !m.id.startsWith("events-") && !m.id.startsWith("dynamic-") && !m.id.startsWith("data-") && (basicOnly?m.id.startsWith("loopbasic-"):!m.id.startsWith("loopbasic-")));
     for(const m of required){const entries=data.units[m.id];if(!Array.isArray(entries)||!entries.length||entries.some(x=>!x||typeof x.title!=="string"||typeof x.solution!=="string"))throw new Error("자료가 누락되었거나 파일 형식이 잘못되었습니다.");}
     for(const [id,entries] of Object.entries(data.units)){if(!Array.isArray(entries)||!entries.length||entries.some(x=>!x||typeof x.title!=="string"||typeof x.solution!=="string"))throw new Error("정답 자료 형식이 잘못되었습니다.");}
     solutionBundle={...data,units:{...(solutionBundle?.units||{}),...data.units}};teacherMode=true;teacherDialog.close();updateTeacherUI();
